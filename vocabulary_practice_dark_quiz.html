@@ -1,0 +1,416 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>Vocabulary Practice – Edinburgh, London, Vietnam 1975 (Dark Text)</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <style>
+    body {
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      margin: 0;
+      padding: 0;
+      background: #f3f4f6;
+      color: #000000; /* chữ đen */
+    }
+    .container {
+      max-width: 900px;
+      margin: 0 auto;
+      padding: 24px 16px 40px;
+    }
+    h1 {
+      text-align: center;
+      margin-bottom: 8px;
+      color: #000000;
+    }
+    h2 {
+      margin-top: 24px;
+      margin-bottom: 8px;
+      color: #000000;
+    }
+    .tabs {
+      display: flex;
+      gap: 8px;
+      margin: 16px 0 24px;
+    }
+    .tab-btn {
+      flex: 1;
+      padding: 10px 12px;
+      border-radius: 999px;
+      border: 1px solid #000000;
+      background: #ffffff;
+      cursor: pointer;
+      font-weight: 600;
+      color: #000000;
+    }
+    .tab-btn.active {
+      background: #d1d5db;
+      color: #000000;
+      border-color: #000000;
+    }
+    .card {
+      background: white;
+      border-radius: 16px;
+      padding: 20px 18px;
+      box-shadow: 0 10px 25px rgba(15, 23, 42, 0.08);
+      margin-bottom: 20px;
+      color: #000000;
+    }
+    .flex {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+    .pill {
+      display: inline-block;
+      font-size: 12px;
+      padding: 4px 10px;
+      border-radius: 999px;
+      background: #eef2ff;
+      color: #000000;
+      margin-right: 4px;
+      border: 1px solid #00000020;
+    }
+    .word {
+      font-size: 22px;
+      font-weight: 700;
+    }
+    .sub {
+      font-size: 13px;
+      color: #000000;
+    }
+    .meaning {
+      font-size: 17px;
+      margin-top: 12px;
+      color: #000000;
+    }
+    .controls {
+      margin-top: 16px;
+      display: flex;
+      justify-content: space-between;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+    button {
+      border-radius: 999px;
+      border: 1px solid #000000;
+      background: #ffffff;
+      color: #000000;
+      padding: 8px 16px;
+      font-size: 14px;
+      cursor: pointer;
+    }
+    button.secondary {
+      background: #e5e7eb;
+      color: #000000;
+    }
+    button:disabled {
+      opacity: 0.5;
+      cursor: default;
+    }
+    .progress {
+      margin-top: 8px;
+      font-size: 13px;
+      color: #000000;
+      text-align: right;
+    }
+    .options {
+      margin-top: 16px;
+    }
+    .option {
+      display: block;
+      width: 100%;
+      text-align: left;
+      margin-bottom: 8px;
+      padding: 10px 12px;
+      border-radius: 999px;
+      border: 1px solid #000000;
+      background: #ffffff;
+      cursor: pointer;
+      font-size: 14px;
+      color: #000000;
+    }
+    .option.correct {
+      background: #dcfce7;
+      border-color: #16a34a;
+      color: #000000;
+    }
+    .option.wrong {
+      background: #fee2e2;
+      border-color: #b91c1c;
+      color: #000000;
+    }
+    .result {
+      margin-top: 12px;
+      font-size: 14px;
+      font-weight: 600;
+      color: #000000;
+    }
+    .tag-row {
+      margin-top: 8px;
+      font-size: 12px;
+      color: #000000;
+    }
+    .tag-row span {
+      margin-right: 4px;
+    }
+    @media (max-width: 600px) {
+      .flex {
+        flex-direction: column;
+        align-items: flex-start;
+      }
+      h1 { font-size: 22px; }
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <h1>Vocabulary Practice</h1>
+    <p style="text-align:center; margin:0 0 12px; color:#000000; font-size:14px;">
+      Từ vựng từ ba bài đọc: Edinburgh – London – Vietnam 1975
+    </p>
+
+    <div class="tabs">
+      <button id="tab-study" class="tab-btn active">📚 Chế độ học</button>
+      <button id="tab-quiz" class="tab-btn">📝 Làm quiz</button>
+    </div>
+
+    <!-- Study Card -->
+    <div id="study-card" class="card">
+      <div class="flex">
+        <div>
+          <div class="word" id="study-word"></div>
+          <div class="sub" id="study-pos"></div>
+        </div>
+        <div>
+          <span class="pill" id="study-topic"></span>
+        </div>
+      </div>
+      <div class="meaning" id="study-meaning"></div>
+      <div class="tag-row">
+        <span>Nhấn <strong>Hiện nghĩa</strong> để che/mở nghĩa.</span>
+      </div>
+      <div class="controls">
+        <div style="display:flex; gap:8px;">
+          <button id="prev-btn" class="secondary">⬅ Trước</button>
+          <button id="next-btn">Tiếp ➡</button>
+        </div>
+        <button id="toggle-meaning" class="secondary">👁️ Hiện / Ẩn nghĩa</button>
+      </div>
+      <div class="progress" id="study-progress"></div>
+    </div>
+
+    <!-- Quiz Card -->
+    <div id="quiz-card" class="card" style="display:none;">
+      <div class="sub">Chọn <strong>từ tiếng Anh</strong> đúng với nghĩa tiếng Việt:</div>
+      <div class="meaning" id="quiz-question"></div>
+      <div class="options" id="quiz-options"></div>
+      <div class="result" id="quiz-result"></div>
+      <div class="controls" style="margin-top:12px;">
+        <button id="next-question">Câu tiếp ➜</button>
+        <button id="reset-quiz" class="secondary">🔄 Reset điểm</button>
+      </div>
+      <div class="progress" id="quiz-progress"></div>
+    </div>
+  </div>
+
+  <script>
+    const vocab = [
+      // Edinburgh
+      { word: "capital", meaning: "thủ đô", pos: "n.", topic: "Edinburgh" },
+      { word: "vibrant", meaning: "sôi động, đầy sức sống", pos: "adj.", topic: "Edinburgh" },
+      { word: "traditions", meaning: "truyền thống", pos: "n.", topic: "Edinburgh" },
+      { word: "festival", meaning: "lễ hội", pos: "n.", topic: "Edinburgh" },
+      { word: "performers", meaning: "người biểu diễn", pos: "n.", topic: "Edinburgh" },
+      { word: "attract", meaning: "thu hút", pos: "v.", topic: "Edinburgh" },
+      { word: "hub", meaning: "trung tâm", pos: "n.", topic: "Edinburgh" },
+      { word: "cultural", meaning: "thuộc văn hóa", pos: "adj.", topic: "Edinburgh" },
+      { word: "backdrop", meaning: "phông nền, bối cảnh", pos: "n.", topic: "Edinburgh" },
+      { word: "spectacular", meaning: "ngoạn mục", pos: "adj.", topic: "Edinburgh" },
+      { word: "fireworks", meaning: "pháo hoa", pos: "n.", topic: "Edinburgh" },
+      { word: "medieval", meaning: "thuộc thời trung cổ", pos: "adj.", topic: "Edinburgh" },
+      { word: "preserved", meaning: "được bảo tồn", pos: "adj.", topic: "Edinburgh" },
+      { word: "landmarks", meaning: "danh thắng, địa danh nổi tiếng", pos: "n.", topic: "Edinburgh" },
+      { word: "heritage", meaning: "di sản", pos: "n.", topic: "Edinburgh" },
+      // London
+      { word: "marvel", meaning: "điều kỳ diệu", pos: "n.", topic: "London" },
+      { word: "flickering", meaning: "chập chờn (ánh sáng)", pos: "adj.", topic: "London" },
+      { word: "replaced", meaning: "thay thế", pos: "v.", topic: "London" },
+      { word: "network", meaning: "mạng lưới", pos: "n.", topic: "London" },
+      { word: "illuminate", meaning: "chiếu sáng", pos: "v.", topic: "London" },
+      { word: "factories", meaning: "nhà máy", pos: "n.", topic: "London" },
+      { word: "theaters", meaning: "rạp hát", pos: "n.", topic: "London" },
+      { word: "extended", meaning: "kéo dài", pos: "v.", topic: "London" },
+      { word: "leisure hours", meaning: "thời gian rảnh", pos: "n.", topic: "London" },
+      { word: "drawbacks", meaning: "hạn chế, bất lợi", pos: "n.", topic: "London" },
+      { word: "leaks", meaning: "sự rò rỉ", pos: "n.", topic: "London" },
+      { word: "fumes", meaning: "khói, khí độc", pos: "n.", topic: "London" },
+      { word: "toxic", meaning: "độc hại", pos: "adj.", topic: "London" },
+      { word: "health problems", meaning: "vấn đề sức khỏe", pos: "n.", topic: "London" },
+      { word: "atmosphere", meaning: "bầu không khí", pos: "n.", topic: "London" },
+      { word: "dominant", meaning: "chủ đạo, chiếm ưu thế", pos: "adj.", topic: "London" },
+      { word: "urban", meaning: "thuộc đô thị", pos: "adj.", topic: "London" },
+      // Vietnam 1975
+      { word: "undergoing", meaning: "trải qua", pos: "v.", topic: "Vietnam 1975" },
+      { word: "significant change", meaning: "sự thay đổi lớn", pos: "n.", topic: "Vietnam 1975" },
+      { word: "aftermath", meaning: "hậu quả, giai đoạn sau (chiến tranh)", pos: "n.", topic: "Vietnam 1975" },
+      { word: "rebuilding", meaning: "sự tái thiết", pos: "n.", topic: "Vietnam 1975" },
+      { word: "challenges", meaning: "những thách thức", pos: "n.", topic: "Vietnam 1975" },
+      { word: "unexpected", meaning: "bất ngờ, không lường trước", pos: "adj.", topic: "Vietnam 1975" },
+      { word: "economy", meaning: "nền kinh tế", pos: "n.", topic: "Vietnam 1975" },
+      { word: "stable state", meaning: "trạng thái ổn định", pos: "n.", topic: "Vietnam 1975" },
+      { word: "improve", meaning: "cải thiện", pos: "v.", topic: "Vietnam 1975" },
+      { word: "recovery", meaning: "sự phục hồi", pos: "n.", topic: "Vietnam 1975" },
+      { word: "condition", meaning: "điều kiện, tình trạng", pos: "n.", topic: "Vietnam 1975" }
+    ];
+
+    // ======= STUDY MODE =======
+    let index = 0;
+    let showMeaning = true;
+
+    const studyWord = document.getElementById("study-word");
+    const studyPos = document.getElementById("study-pos");
+    const studyMeaning = document.getElementById("study-meaning");
+    const studyTopic = document.getElementById("study-topic");
+    const studyProgress = document.getElementById("study-progress");
+    const prevBtn = document.getElementById("prev-btn");
+    const nextBtn = document.getElementById("next-btn");
+    const toggleMeaningBtn = document.getElementById("toggle-meaning");
+
+    function renderStudyCard() {
+      const item = vocab[index];
+      studyWord.textContent = item.word;
+      studyPos.textContent = item.pos;
+      studyTopic.textContent = item.topic;
+      studyMeaning.textContent = showMeaning ? item.meaning : "••• (đang ẩn nghĩa)";
+      studyProgress.textContent = `Từ ${index + 1} / ${vocab.length}`;
+      prevBtn.disabled = index === 0;
+      nextBtn.disabled = index === vocab.length - 1;
+    }
+
+    prevBtn.addEventListener("click", () => {
+      if (index > 0) {
+        index--;
+        renderStudyCard();
+      }
+    });
+
+    nextBtn.addEventListener("click", () => {
+      if (index < vocab.length - 1) {
+        index++;
+        renderStudyCard();
+      }
+    });
+
+    toggleMeaningBtn.addEventListener("click", () => {
+      showMeaning = !showMeaning;
+      renderStudyCard();
+    });
+
+    // ======= QUIZ MODE =======
+    let currentQuestion = null;
+    let score = 0;
+    let totalQuestions = 0;
+
+    const quizQuestion = document.getElementById("quiz-question");
+    const quizOptions = document.getElementById("quiz-options");
+    const quizResult = document.getElementById("quiz-result");
+    const quizProgress = document.getElementById("quiz-progress");
+    const nextQuestionBtn = document.getElementById("next-question");
+    const resetQuizBtn = document.getElementById("reset-quiz");
+
+    function shuffle(array) {
+      for (let i = array.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [array[i], array[j]] = [array[j], array[i]];
+      }
+      return array;
+    }
+
+    function newQuestion() {
+      quizResult.textContent = "";
+      quizOptions.innerHTML = "";
+
+      // pick random word
+      const correct = vocab[Math.floor(Math.random() * vocab.length)];
+      currentQuestion = correct;
+
+      // pick 3 other random words
+      const others = shuffle(vocab.filter(v => v.word !== correct.word)).slice(0, 3);
+      const options = shuffle([correct, ...others]);
+
+      quizQuestion.textContent = correct.meaning;
+
+      options.forEach(opt => {
+        const btn = document.createElement("button");
+        btn.textContent = opt.word;
+        btn.className = "option";
+        btn.addEventListener("click", () => checkAnswer(btn, opt, correct));
+        quizOptions.appendChild(btn);
+      });
+
+      totalQuestions++;
+      updateQuizProgress();
+    }
+
+    function checkAnswer(button, chosen, correct) {
+      const optionButtons = quizOptions.querySelectorAll(".option");
+      optionButtons.forEach(b => (b.disabled = true));
+
+      if (chosen.word === correct.word) {
+        button.classList.add("correct");
+        quizResult.textContent = "✅ Chính xác!";
+        score++;
+      } else {
+        button.classList.add("wrong");
+        quizResult.textContent = `❌ Sai. Đáp án đúng: "${correct.word}".`;
+        // highlight correct
+        optionButtons.forEach(b => {
+          if (b.textContent === correct.word) {
+            b.classList.add("correct");
+          }
+        });
+      }
+      updateQuizProgress();
+    }
+
+    function updateQuizProgress() {
+      quizProgress.textContent = `Điểm: ${score} / ${totalQuestions - 1 >= 0 ? totalQuestions - 1 : 0}`;
+    }
+
+    nextQuestionBtn.addEventListener("click", () => {
+      newQuestion();
+    });
+
+    resetQuizBtn.addEventListener("click", () => {
+      score = 0;
+      totalQuestions = 0;
+      newQuestion();
+    });
+
+    // ======= TABS =======
+    const tabStudy = document.getElementById("tab-study");
+    const tabQuiz = document.getElementById("tab-quiz");
+    const studyCard = document.getElementById("study-card");
+    const quizCard = document.getElementById("quiz-card");
+
+    tabStudy.addEventListener("click", () => {
+      tabStudy.classList.add("active");
+      tabQuiz.classList.remove("active");
+      studyCard.style.display = "block";
+      quizCard.style.display = "none";
+    });
+
+    tabQuiz.addEventListener("click", () => {
+      tabQuiz.classList.add("active");
+      tabStudy.classList.remove("active");
+      studyCard.style.display = "none";
+      quizCard.style.display = "block";
+    });
+
+    // init
+    renderStudyCard();
+    newQuestion();
+  </script>
+</body>
+</html>
